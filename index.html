@@ -114,9 +114,10 @@ footer a{color:var(--mint);font-weight:700}
 <h1>Ghar Se Hospital Tak, Har Kadam Saath</h1>
 <p class="tag">Healthcare • Patient Assistance • Home Support</p>
 <div class="search"><input id="q" type="search" placeholder="Search nursing, physio, GDA, doctor, lab, escort…" aria-label="Search services and staff"><button class="clear" id="qx" type="button" aria-label="Clear search">×</button></div>
+<div id="qMsg" role="status" style="margin-top:8px;font-weight:600;font-size:.88rem;color:#129E6E"></div>
 <div class="loc">
 <label for="area">Your area in Bathinda</label>
-<div class="row"><select id="area"></select><input id="custom" placeholder="Or type your area / landmark" aria-label="Custom area"><button class="btn dark sm" id="gps" type="button">📍 Use Current Location</button></div>
+<div class="row"><select id="area"></select><input id="custom" placeholder="Or type your area / landmark" aria-label="Custom area"></div>
 <div class="chips" id="chips"></div>
 <div id="locMsg" role="status"></div>
 </div>
@@ -212,11 +213,13 @@ var SV=[
 {id:"nurse",c:"np",t:["nursing"],n:"Home Nursing Visit",p:"₹450 – ₹750",u:"Per visit / 12-Hr ₹1,100–₹1,500/day",b:"Most booked",d:"Injections, dressing, vitals, IV care and post-hospital nursing by trained nurses.",s:"Vivek Yadav"},
 {id:"physio",c:"np",t:["physio"],n:"Home Physiotherapy Session",p:"₹500 – ₹700",u:"45 mins / 10-Session Pack ₹4,499",b:"Pack saves more",d:"Pain, stroke, joint and post-surgery rehab with a personalised exercise plan.",s:"Dr. Manpreet Gill"},
 {id:"gda",c:"np",t:["gda"],n:"GDA (General Duty Attendant)",p:"₹299 (2h) | ₹750 (12h) | ₹1,150 (24h)",u:"Monthly options available",b:"Female GDA available",d:"Help with bathing, feeding, mobility, toileting and bedside watch.",s:"Harjinder Kaur"},
+{id:"baby",c:"np",t:["gda"],n:"Dedicated Female Attendant for Baby (Baby Sitting)",p:"₹299 (2h) | ₹750 (12h) | ₹1,150 (24h)",u:"Monthly options available",b:"Female attendant only",d:"A dedicated female attendant for baby sitting and infant care at home: feeding help, diapering, bathing assistance, sleep routine and keeping the baby safe while parents rest or work. Also supports new mothers.",s:"Harjinder Kaur"},
 {id:"doc",c:"dl",t:["doctor"],n:"Online Doctor Consultation",p:"₹299 – ₹499",u:"Per consult + 3-day follow-up",b:"Assisted tele-consult",d:"Video consult with a doctor while our staff helps with vitals and prescriptions.",s:""},
 {id:"lab",c:"dl",t:["lab"],n:"Home Lab Sample Collection",p:"₹99",u:"Free above ₹799 test value",b:"Report-to-action",d:"Sample collected at home, reports shared on WhatsApp and explained.",s:""},
 {id:"med",c:"dl",t:["medicine"],n:"Express Medicine + Smart Dose Box",p:"₹49 Delivery",u:"Free above ₹499 + 10–15% MRP off",b:"Dose-sorted",d:"Prescription medicines delivered fast and sorted into a daily dose box.",s:""},
 {id:"exp",c:"ec",t:["escort"],n:"Express 2-Hour Care / Escort",p:"₹299 – ₹399",u:"+₹100 / extra hour",b:"Quick help",d:"Short-notice escort or bedside help for a clinic visit, test or errand.",s:"Gurpreet Singh"},
 {id:"comp",c:"ec",t:["escort"],n:"Half / Full-Day Hospital Companion",p:"₹499 Half-Day | ₹899 Full-Day",u:"Admission to discharge",b:"Family relief",d:"A companion handles queues, reports, billing and updates your family.",s:"Gurpreet Singh"},
+{id:"opd",c:"ec",t:["escort","gda"],n:"OPD Consultation Attendant",p:"₹299 – ₹399",u:"Per OPD visit (up to 2 hrs) / +₹100 per extra hour",b:"Go along to the doctor",d:"An attendant goes with the patient to the OPD: registration, queue, doctor visit, tests and medicines, then brings them home safely.",s:"Gurpreet Singh"},
 {id:"nri",c:"ec",t:["combo","gda"],n:"NRI / Outstation Parent Care Pass",p:"₹2,499",u:"Per month",b:"For NRI families",d:"Regular check-ins, hospital visits and medicine support for parents living alone.",s:""},
 {id:"rec",c:"ec",t:["combo","nursing","physio","gda"],n:"Post-Surgery / Stroke Recovery Plan",p:"₹18,999",u:"Per month",b:"Complete plan",d:"Nursing, physiotherapy, attendant and doctor follow-ups in one monthly plan.",s:""}];
 var TM=[
@@ -250,20 +253,7 @@ function setArea(a,msg){st.area=a;if(a&&AREAS.indexOf(a)>-1)sel.value=a;
 sel.addEventListener("change",function(){setArea(sel.value==="__other"?"":sel.value);if(sel.value==="__other")$("custom").focus()});
 $("chips").addEventListener("click",function(e){if(e.target.classList.contains("chip"))setArea(e.target.textContent)});
 $("custom").addEventListener("input",function(){$("bl").value=areaText();if($("custom").value.trim())$("locMsg").textContent="We will confirm arrival time for "+$("custom").value.trim()+" on WhatsApp."});
-function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
-$("gps").addEventListener("click",function(){
- var m=$("locMsg");
- if(!navigator.geolocation){m.textContent="Location is not supported on this device. Please pick your area above.";return}
- m.textContent="Finding your location…";
- navigator.geolocation.getCurrentPosition(function(p){
-  var d=km(p.coords.latitude,p.coords.longitude,30.2110,74.9455);
-  var eta=Math.round(15+d*3);
-  $("custom").value="Current location ("+p.coords.latitude.toFixed(4)+", "+p.coords.longitude.toFixed(4)+")";
-  setArea("",false);$("bl").value=$("custom").value;
-  m.textContent=d>25?"You look to be about "+Math.round(d)+" km from Bathinda. Outstation visits are confirmed on WhatsApp.":"Location found, about "+d.toFixed(1)+" km from central Bathinda. Estimated arrival: "+eta+"–"+(eta+15)+" minutes."
- },function(err){
-  m.textContent=err&&err.code===1?"Location permission was denied. Please pick your area above.":"Could not get your location. Please pick your area above."
- },{enableHighAccuracy:true,timeout:10000,maximumAge:60000})});
+
 
 /* tiles & tabs */
 $("tiles").innerHTML=TILES.map(function(t){return '<button type="button" class="tile" data-k="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'<small>'+t[3]+'</small></button>'}).join("");
@@ -271,6 +261,7 @@ $("tabs").innerHTML=TABS.map(function(t){return '<button type="button" class="ta
 $("tiles").addEventListener("click",function(e){var b=e.target.closest(".tile");if(!b)return;st.tile=st.tile===b.dataset.k?"":b.dataset.k;st.tab="all";render();$("services").scrollIntoView({behavior:"smooth"})});
 $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;st.tab=b.dataset.k;st.tile="";render()});
 $("q").addEventListener("input",function(){st.q=this.value.trim().toLowerCase();render()});
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();this.blur();$("services").scrollIntoView({behavior:"smooth"})}});
 $("qx").addEventListener("click",function(){$("q").value="";st.q="";render();$("q").focus()});
 
 function render(){
@@ -288,7 +279,8 @@ function render(){
   if(st.tile&&m.t.indexOf(st.tile)<0)return false;
   return !q||(m.n+" "+m.r+" "+m.q+" "+m.b+" "+m.z+" "+m.t.join(" ")).toLowerCase().indexOf(q)>-1});
  $("teamGrid").innerHTML=tm.map(function(m){return '<article class="card"><div class="person">'+avatar(m.n,m.i)+'<div><div class="ver">✔ Verified</div><h3>'+esc(m.n)+'</h3><div class="meta">'+esc(m.r)+'</div></div></div><div class="meta"><b>'+esc(m.q)+'</b><br>Zone: '+esc(m.z)+'</div><p>'+esc(m.b)+'</p><div class="staffb">⭐ '+m.rt.toFixed(1)+' rating</div><button class="btn sm dark" type="button" data-req="'+m.i+'">Request '+esc(m.n.split(" ")[0]==="Dr"||m.n.split(" ")[0]==="Dr."?m.n.split(" ")[1]:m.n.split(" ")[0])+'</button></article>'}).join("");
- $("teamEmpty").style.display=tm.length?"none":"block"}
+ $("teamEmpty").style.display=tm.length?"none":"block";
+ $("qMsg").innerHTML=q?(sv.length+" services and "+tm.length+" caregivers found. <a href=\"#services\" style=\"color:#13314C\">See results ↓</a>"):""}
 
 /* booking */
 $("bs").innerHTML='<option value="">Select a service</option>'+SV.map(function(s){return '<option value="'+s.id+'">'+esc(s.n)+'</option>'}).join("");
