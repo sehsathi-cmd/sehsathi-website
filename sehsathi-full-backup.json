@@ -1,0 +1,204 @@
+{
+  "services": [
+    {
+      "id": "svc-nursing",
+      "title": "Home Nursing Visit",
+      "price": "₹450 – ₹750",
+      "unit": "Per visit (12-Hr: ₹1,100–₹1,500/day)",
+      "category": "home-care",
+      "spec": "nursing",
+      "staffId": "stf-1796474690300",
+      "badge": "Clinical Care",
+      "desc": "Injection, IV, wound dressing, catheter/NG tube care, vitals check, medication review & red-flag guidance with doctor prescription."
+    },
+    {
+      "id": "svc-physio",
+      "title": "Home Physiotherapy Session",
+      "price": "₹500 – ₹700",
+      "unit": "45 mins (10-Session Pack: ₹4,499)",
+      "category": "home-care",
+      "spec": "physio",
+      "staffId": "stf-physio-1",
+      "badge": "Rehab & Mobility",
+      "desc": "Post-stroke, knee/back pain & post-surgery rehab, fall-prevention home check, progress notes & 10-min family/caregiver training."
+    },
+    {
+      "id": "svc-gda",
+      "title": "GDA (General Duty Attendant)",
+      "price": "₹299 (2h) | ₹750 (12h) | ₹1,150 (24h)",
+      "unit": "Monthly: ₹15,000–₹19,500 (12h) / ₹22,000–₹28,000 (24h)",
+      "category": "home-care",
+      "spec": "gda",
+      "staffId": "stf-gda-1",
+      "badge": "Most Booked",
+      "desc": "Structured daily routine, hygiene, mobility, feeding support, companionship & 3x daily WhatsApp family updates."
+    },
+    {
+      "id": "svc-teleconsult",
+      "title": "Online Doctor Consultation",
+      "price": "₹299 – ₹499",
+      "unit": "Per consult + 3-day follow-up",
+      "category": "connected-care",
+      "spec": "doctor",
+      "staffId": "",
+      "badge": "Assisted Option",
+      "desc": "Tele-consultation with digital prescription; optional Nurse/GDA pre-visit vitals check (BP, Sugar, SpO2) & file support at home."
+    },
+    {
+      "id": "svc-lab",
+      "title": "Home Lab Sample Collection",
+      "price": "₹99",
+      "unit": "Free above ₹799 test value",
+      "category": "connected-care",
+      "spec": "lab",
+      "staffId": "stf-escort-1",
+      "badge": "Report-to-Action",
+      "desc": "Morning fasting blood/urine collection at home, digital report delivery, plain-language summary & doctor review option."
+    },
+    {
+      "id": "svc-medicine",
+      "title": "Express Medicine + Smart Dose Box",
+      "price": "₹49 Delivery",
+      "unit": "Free above ₹499 + 10–15% MRP off",
+      "category": "connected-care",
+      "spec": "medicine",
+      "staffId": "stf-escort-1",
+      "badge": "Out-of-the-Box",
+      "desc": "Same-day medicine delivery with Morning/Afternoon/Night dose-sorted pill arrangement, clear labels & refill alerts."
+    },
+    {
+      "id": "svc-quick-visit",
+      "title": "Express 2-Hour Care / Escort",
+      "price": "₹299 – ₹399",
+      "unit": "+₹100 / extra hour",
+      "category": "escort-plans",
+      "spec": "escort",
+      "staffId": "stf-escort-1",
+      "badge": "Quick Care",
+      "desc": "Fast 2-hour support for urgent errands, quick hospital/lab checkups, or immediate family backup in Bathinda."
+    },
+    {
+      "id": "svc-hospital-escort",
+      "title": "Half / Full-Day Hospital Companion",
+      "price": "₹499 Half-Day | ₹899 Full-Day",
+      "unit": "4–5 hrs Half-Day / 8–10 hrs Full-Day",
+      "category": "escort-plans",
+      "spec": "escort",
+      "staffId": "stf-escort-1",
+      "badge": "Zero-Stress Escort",
+      "desc": "Dedicated escort for OPD queues, diagnostics, pharmacy, discharge coordination & real-time family updates."
+    },
+    {
+      "id": "svc-nri-pass",
+      "title": "NRI / Outstation Parent Care Pass",
+      "price": "₹2,499",
+      "unit": "Per month",
+      "category": "escort-plans",
+      "spec": "plans",
+      "staffId": "",
+      "badge": "For Families Away",
+      "desc": "2 Nurse/GDA wellness checkups, monthly BP/sugar panel, smart medicine box refill & monthly health scorecard."
+    },
+    {
+      "id": "svc-recovery-combo",
+      "title": "Post-Surgery / Stroke Recovery Plan",
+      "price": "₹18,999",
+      "unit": "Per month (Customizable)",
+      "category": "escort-plans",
+      "spec": "plans",
+      "staffId": "stf-physio-1",
+      "badge": "Complete Combo",
+      "desc": "Coordinated GDA daily support + scheduled Physiotherapy sessions + Nursing care & doctor follow-up tracking."
+    }
+  ],
+  "staffList": [
+    {
+      "id": "stf-physio-1",
+      "name": "Dr. Manpreet Gill (PT)",
+      "role": "Home Physiotherapist",
+      "qual": "BPT • 4+ Yrs Ortho & Neuro Rehab",
+      "spec": "physio",
+      "rating": "★ 4.9 (115+ sessions)",
+      "zone": "Civil Lines, Ajit Rd & Urban Estate",
+      "bio": "Post-stroke & knee/back pain rehab, fall-prevention home safety check & 10-min family exercise training.",
+      "photo": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      "id": "stf-gda-1",
+      "name": "Harjinder Kaur",
+      "role": "Certified Female GDA",
+      "qual": "GDA Certified • Elderly & Post-Op Care",
+      "spec": "gda",
+      "rating": "★ 4.8 (210+ shifts)",
+      "zone": "All Bathinda Sectors",
+      "bio": "Structured daily care routine, hygiene, mobility, feeding support & 3x daily WhatsApp family updates.",
+      "photo": ""
+    },
+    {
+      "id": "stf-escort-1",
+      "name": "Gurpreet Singh",
+      "role": "Hospital  Escort",
+      "qual": "Patient Escort & Diagnostic Specialist",
+      "spec": "escort",
+      "rating": "4.9 (150 visit",
+      "zone": "AIIMS Bathinda, Goniana Rd & City pragma park hospital",
+      "bio": "OPD queue support, lab sample pickup, discharge paperwork & 7-day dose-sorted medicine box delivery.",
+      "photo": ""
+    },
+    {
+      "id": "stf-1796474690300",
+      "name": "Vivek Yadav",
+      "role": "Nursing Officer",
+      "qual": "Bsc Nursing & 2 year experience",
+      "spec": "nursing",
+      "rating": "★ 4.9 (New)",
+      "zone": "Bathinda",
+      "bio": "IV Cannulation, IV Infusion, Injections & Medication Administration.\nWound Dressing, Bed Sore Care, Catheter & Ryle's Tube Care.\nVital Monitoring, Oxygen Therapy, Tracheostomy & Post-operative Care.",
+      "photo": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22%231AC98E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%2292%22%20r%3D%2242%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%20214c8-42%2036-62%2068-62s60%2020%2068%2062%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22120%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EVY%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E"
+    },
+    {
+      "id": "stf-1796474985714",
+      "name": "Dr Mandeep Kumar",
+      "role": "Physiotherapist",
+      "qual": "bpt",
+      "spec": "physio",
+      "rating": "★ 4.9 (50+ visits)",
+      "zone": "Bathinda City",
+      "bio": "Pain Management, Joint Mobilization & Therapeutic Exercises.\nPost-operative Rehabilitation, Stroke Rehabilitation & Neurological Physiotherapy.\nMobility Training, Gait Training, Muscle Strengthening & Elderly Rehabilitation.",
+      "photo": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22%231AC98E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%2292%22%20r%3D%2242%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%20214c8-42%2036-62%2068-62s60%2020%2068%2062%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22120%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EDM%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E"
+    },
+    {
+      "id": "stf-1796475085464",
+      "name": "Gurveer Singh",
+      "role": "GDA",
+      "qual": "graduation & Experienxe",
+      "spec": "nursing",
+      "rating": "★ 4.9 (50+ visits)",
+      "zone": "Bathinda",
+      "bio": "Patient Hygiene, Bathing, Grooming & Personal Care.\nBed Making, Feeding Assistance, Position Changing & Mobility Support.\nVital Sign Assistance, Patient Transportation & Basic Bedside Support.",
+      "photo": "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22%231AC98E%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%2292%22%20r%3D%2242%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%20214c8-42%2036-62%2068-62s60%2020%2068%2062%22%20fill%3D%22rgba(255%2C255%2C255%2C0.28)%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22120%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%3EGS%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E"
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Gurpreet Kaur",
+      "service": "Home Physiotherapy Session",
+      "rating": 5,
+      "tags": [
+        "Punctual Arrival",
+        "Helpful Guidance"
+      ],
+      "comment": "Dr. Manpreet checked our home walking space and trained our family on safe exercises for my father's knee recovery."
+    },
+    {
+      "name": "Rohan Sharma (Chandigarh)",
+      "service": "NRI / Outstation Parent Care Pass",
+      "rating": 5,
+      "tags": [
+        "Clear Family Updates",
+        "Accurate Vitals / Meds"
+      ],
+      "comment": "Living outside Bathinda, getting regular updates, BP/sugar tracking, and organized medicines gives real peace of mind."
+    }
+  ]
+}

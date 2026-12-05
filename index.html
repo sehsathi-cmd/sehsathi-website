@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1AC98E" />
+  <meta name="description" content="SehSathi — Ghar Se Hospital Tak, Har Kadam Saath. Healthcare • Patient Assistance • Home Support in Bathinda." />
+  <title>SehSathi — Ghar Se Hospital Tak, Har Kadam Saath</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="SehSathi Home">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M8 12h2.5l1.5-3 2 6 1.5-3H16"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SehSathi</strong>
+          <small>Ghar Se Hospital Tak</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#specializations">Specialties</a>
+        <a href="#services">Services &amp; Pricing</a>
+        <a href="#caregivers">Care Team</a>
+        <a href="#differentiators">Why SehSathi</a>
+        <a href="#booking-feedback">Book / Feedback</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#booking-feedback" class="btn-primary-sm">Book Now</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="main-content">
+    <!-- Hero + Search + Location Bar -->
+    <section class="hero-section container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="greeting-row">
+            <span class="badge-pill">Healthcare • Patient Assistance • Home Support</span>
+          </div>
+          <h1>Ghar Se Hospital Tak, <span class="highlight-mint">Har Kadam Saath.</span></h1>
+          <p class="hero-sub">
+            <strong>SehSathi</strong> — Bathinda's trusted partner for Hospital Escorts, GDA Care, Home Nursing, Physiotherapy, Online Doctor Consults, Home Lab Sample Collection, and Smart Dose-Sorted Medicine Delivery with verified staff profiles &amp; live WhatsApp family updates.
+          </p>
+
+          <!-- Search & Filter Bar -->
+          <div class="search-card">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="text" id="serviceSearchInput" placeholder="Search services or staff: GDA, nursing, physio, doctor, lab..." autocomplete="off" />
+              <button type="button" id="clearSearchBtn" class="clear-btn hidden" aria-label="Clear search">&times;</button>
+            </div>
+            <button type="button" class="filter-trigger-btn" id="jumpToPricingBtn" title="Jump to Pricing">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="7" y1="12" x2="17" y2="12"></line>
+                <line x1="10" y1="18" x2="14" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Location & GPS Selector -->
+          <div class="location-box" id="locationBox">
+            <div class="location-top">
+              <div class="location-label">
+                <span class="loc-dot"></span>
+                <span>Service Location (Bathinda):</span>
+              </div>
+              <button type="button" class="gps-btn" id="detectGpsBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3"></path>
+                  <path d="M12 19v3"></path>
+                  <path d="M2 12h3"></path>
+                  <path d="M19 12h3"></path>
+                </svg>
+                <span id="gpsBtnText">Use Current Location</span>
+              </button>
+            </div>
+
+            <div class="location-controls">
+              <select id="localitySelect" aria-label="Select Bathinda Locality"></select>
+              <input type="text" id="customAreaInput" class="custom-area-input hidden" placeholder="Enter your exact area / street / PIN code..." />
+            </div>
+
+            <div class="location-status" id="locationStatusBanner"></div>
+
+            <div class="quick-chips" id="quickLocalityChips" aria-label="Quick Bathinda Localities"></div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#booking-feedback" class="btn-primary-lg" id="heroBookBtn">Book SehSathi Care</a>
+            <a href="https://wa.me/917404473184?text=Hello%20SehSathi%2C%20I%20need%20healthcare%20%26%20patient%20assistance%20in%20Bathinda." target="_blank" rel="noopener noreferrer" class="btn-outline-navy">Chat on WhatsApp</a>
+          </div>
+
+          <div class="trust-strip">
+            <span>✓ 100% Verified Staff</span>
+            <span>✓ Uniformed &amp; Trained</span>
+            <span>✓ Live Family Updates</span>
+            <span>✓ Free Replacement</span>
+          </div>
+        </div>
+
+        <!-- App Preview Card -->
+        <div class="hero-visual">
+          <div class="app-mockup-card">
+            <div class="mockup-header">
+              <div>
+                <span class="mockup-tag">SEHSATHI CARE COMMAND</span>
+                <h3>Active Care &amp; Dispatch</h3>
+              </div>
+              <span class="live-pill">● Bathinda Active</span>
+            </div>
+            <div class="mockup-stats">
+              <div class="stat-box mint-tint">
+                <strong>25–45 min</strong>
+                <span>Quick Care &amp; Escort</span>
+              </div>
+              <div class="stat-box navy-tint">
+                <strong>3x / Day</strong>
+                <span>WhatsApp Family Log</span>
+              </div>
+            </div>
+            <div class="mockup-feed">
+              <div class="feed-item">
+                <span class="feed-icon coral-bg">🩺</span>
+                <div>
+                  <strong>Assisted Tele-Consult + Vitals</strong>
+                  <small>Nurse checks BP/Sugar/SpO2 &amp; joins doctor call</small>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-icon lavender-bg">💊</span>
+                <div>
+                  <strong>Smart Dose-Sorted Medicine Box</strong>
+                  <small>Morning / Afternoon / Night labels + refill alert</small>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-icon teal-bg">🧪</span>
+                <div>
+                  <strong>Report-to-Action Lab Loop</strong>
+                  <small>Home sample → doctor review → doorstep meds</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specializations Tiles -->
+    <section id="specializations" class="section-block container">
+      <div class="section-head">
+        <div>
+          <h2>Specializations</h2>
+          <p>Tap any specialization tile to filter matching care services</p>
+        </div>
+        <button type="button" class="link-btn" id="resetSpecializationsBtn">Show All</button>
+      </div>
+      <div class="specializations-grid" id="specializationsGrid"></div>
+    </section>
+
+    <!-- Services & Transparent Pricing -->
+    <section id="services" class="section-block container">
+      <div class="section-head">
+        <div>
+          <h2>Services &amp; Transparent Pricing</h2>
+          <p>Transparent pricing with verified specialists across Bathinda</p>
+        </div>
+      </div>
+
+      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Service Categories">
+        <button type="button" class="tab-pill active" data-category="all">All Services</button>
+        <button type="button" class="tab-pill" data-category="home-care">Nursing, Physio &amp; GDA</button>
+        <button type="button" class="tab-pill" data-category="connected-care">Doctor, Lab &amp; Medicine</button>
+        <button type="button" class="tab-pill" data-category="escort-plans">Escort &amp; Care Plans</button>
+      </div>
+
+      <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+    <!-- Caregivers & Specialists Directory (Dynamic with Photo & Edit Support) -->
+    <section id="caregivers" class="section-block container">
+      <div class="section-head">
+        <div>
+          <h2>Verified Care Team &amp; Specialists</h2>
+          <p>Verified caregivers, nurses, physiotherapists &amp; coordinators — request your preferred staff directly</p>
+        </div>
+      </div>
+      <div class="specialists-grid" id="specialistsGrid"></div>
+    </section>
+
+    <!-- Out-of-the-Box Differentiators -->
+    <section id="differentiators" class="section-block container">
+      <div class="section-head">
+        <div>
+          <h2>Why Choose SehSathi</h2>
+          <p>Ghar Se Hospital Tak, Har Kadam Saath — coordinated, error-free healthcare &amp; home support</p>
+        </div>
+      </div>
+
+      <div class="usp-grid">
+        <div class="usp-card">
+          <div class="usp-icon mint-bg">🩺</div>
+          <h3>Assisted Tele-Consult</h3>
+          <p>Before or during an online doctor call, our Nurse/GDA checks BP, sugar &amp; vitals at home, organizes past files, and helps communicate symptoms clearly.</p>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon coral-bg">💊</div>
+          <h3>Smart Dose-Sorted Medicine Box</h3>
+          <p>Not just doorstep delivery — we arrange medicines into Morning, Afternoon &amp; Night slots with clear labels and proactive refill alerts so doses aren't missed or doubled.</p>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon lavender-bg">🧪</div>
+          <h3>Report-to-Action Lab Loop</h3>
+          <p>Home blood/urine sample collection paired with a clear report summary, doctor review option when values need attention, and fast medicine delivery.</p>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon teal-bg">📲</div>
+          <h3>3x Daily WhatsApp Family Updates</h3>
+          <p>Structured check-ins, vitals/activity notes, prescription photos, and safe closure updates — built for busy families and outstation/NRI children.</p>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon navy-bg">🏠</div>
+          <h3>Fall-Prevention &amp; 10-Min Training</h3>
+          <p>Physiotherapists check home fall hazards and spend the final 10 minutes training family/GDA on safe daily movements and recovery milestones.</p>
+        </div>
+        <div class="usp-card">
+          <div class="usp-icon amber-bg">📋</div>
+          <h3>Discharge &amp; Warning-Sign Audit</h3>
+          <p>Smooth hospital-to-home transition with a clean medicine schedule, red-flag symptom checklist, and structured vitals log for follow-up visits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking & Post-Closure Feedback -->
+    <section id="booking-feedback" class="section-block container">
+      <div class="section-head">
+        <div>
+          <h2>Book Care or Share Post-Closure Feedback</h2>
+          <p>Direct instant booking (with preferred caregiver option) or end-of-care feedback sent to SehSathi WhatsApp (+91 74044 73184)</p>
+        </div>
+      </div>
+
+      <div class="panel-switcher">
+        <button type="button" class="switcher-btn active" id="showBookingPanelBtn">Book a Service</button>
+        <button type="button" class="switcher-btn" id="showFeedbackPanelBtn">Feedback After Closure</button>
+      </div>
+
+      <!-- Booking Form Panel -->
+      <div class="form-card" id="bookingPanel">
+        <form id="bookingForm" class="care-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="bookName">Patient / Family Name *</label>
+              <input type="text" id="bookName" required placeholder="e.g., Harpreet Singh / Family" />
+            </div>
+            <div class="form-group">
+              <label for="bookPhone">Phone / WhatsApp Number *</label>
+              <input type="tel" id="bookPhone" required placeholder="10-digit mobile number" />
+            </div>
+            <div class="form-group">
+              <label for="bookService">Service Needed *</label>
+              <select id="bookService" required></select>
+            </div>
+            <div class="form-group">
+              <label for="bookPreferredStaff">Preferred Caregiver / Staff (Optional)</label>
+              <select id="bookPreferredStaff"></select>
+            </div>
+            <div class="form-group">
+              <label for="bookDuration">Preferred Shift / Timing</label>
+              <input type="text" id="bookDuration" placeholder="e.g., Morning slot, 12-Hr shift, Monthly" />
+            </div>
+            <div class="form-group">
+              <label for="bookLocality">Bathinda Locality / Location</label>
+              <input type="text" id="bookLocality" readonly />
+            </div>
+            <div class="form-group">
+              <label for="bookPrescription">Doctor Prescription Available?</label>
+              <select id="bookPrescription">
+                <option value="Yes (Prescription Ready)">Yes (Prescription Ready)</option>
+                <option value="Need Assisted Tele-Consult">Need Assisted Tele-Consult</option>
+                <option value="Not Required (Routine / Escort)">Not Required (Routine / Escort)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bookNotes">Care Details / Medical Context</label>
+            <textarea id="bookNotes" rows="3" placeholder="Share age, key health concern, preferred time, or special instructions..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary-lg">Send Booking via WhatsApp</button>
+            <span class="form-hint">Opens WhatsApp to +91 74044 73184 with pre-filled details</span>
+          </div>
+        </form>
+        <div id="bookingConfirmation" class="confirmation-box hidden"></div>
+      </div>
+
+      <!-- Post-Closure Feedback Form Panel -->
+      <div class="form-card hidden" id="feedbackPanel">
+        <form id="feedbackForm" class="care-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fbName">Your Name *</label>
+              <input type="text" id="fbName" required placeholder="Enter your name" />
+            </div>
+            <div class="form-group">
+              <label for="fbService">Completed Service *</label>
+              <select id="fbService" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fbStaff">Caregiver / Staff Name (Optional)</label>
+              <input type="text" id="fbStaff" placeholder="Nurse / Physio / GDA / Escort name" />
+            </div>
+            <div class="form-group">
+              <label>Overall Rating *</label>
+              <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Rating 1 to 5 stars">
+                <button type="button" class="star-btn active" data-value="1">★</button>
+                <button type="button" class="star-btn active" data-value="2">★</button>
+                <button type="button" class="star-btn active" data-value="3">★</button>
+                <button type="button" class="star-btn active" data-value="4">★</button>
+                <button type="button" class="star-btn active" data-value="5">★</button>
+                <span class="star-label" id="starRatingText">5 / 5 — Excellent</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>What Went Well? (Tap to select)</label>
+            <div class="tag-selector" id="feedbackTags">
+              <button type="button" class="tag-chip" data-tag="Punctual Arrival">Punctual Arrival</button>
+              <button type="button" class="tag-chip" data-tag="Polite & Uniformed Staff">Polite &amp; Uniformed Staff</button>
+              <button type="button" class="tag-chip" data-tag="Clear Family Updates">Clear Family Updates</button>
+              <button type="button" class="tag-chip" data-tag="Accurate Vitals / Meds">Accurate Vitals / Meds</button>
+              <button type="button" class="tag-chip" data-tag="Helpful Guidance">Helpful Guidance</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fbComments">Closure Notes or Suggestions *</label>
+            <textarea id="fbComments" rows="3" required placeholder="How was the care closure experience? Any suggestions for improvement?"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary-lg">Submit &amp; Share on WhatsApp</button>
+            <span class="form-hint">Saves review locally &amp; prepares WhatsApp message to +91 74044 73184</span>
+          </div>
+        </form>
+
+        <div id="feedbackConfirmation" class="confirmation-box hidden"></div>
+
+        <div class="reviews-section">
+          <h3>Recent Family Closure Feedback</h3>
+          <div class="reviews-grid" id="reviewsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clinical Disclaimer -->
+    <section class="section-block container">
+      <div class="disclaimer-box">
+        <strong>Clinical &amp; Safety Notice:</strong> SehSathi coordinates home care support, patient assistance, hospital escorts, sample collection, medicine arrangement, and connected tele-consults across Bathinda. Clinical nursing procedures (injections, IVs, wound/device care) and prescribed therapies are performed strictly in accordance with a valid registered medical practitioner's prescription/guidance. In life-threatening emergencies, please contact emergency medical services or the nearest emergency department immediately.
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SehSathi</strong>
+        <p>Ghar Se Hospital Tak, Har Kadam Saath. • Healthcare • Patient Assistance • Home Support</p>
+      </div>
+      <div class="footer-meta">
+        <span>WhatsApp / Helpline: <strong>+91 74044 73184</strong></span>
+        <span>Hub: Lal Singh Nagar, Bathinda (151001)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/917404473184?text=Hello%20SehSathi%20Team%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener noreferrer" class="floating-whatsapp" aria-label="Chat on WhatsApp with SehSathi">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.32-1.66a11.84 11.84 0 0 0 5.74 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zm-8.46 18.3h-.01a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.23-.37a9.84 9.84 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.81 9.81 0 0 1 2.89 6.98c0 5.44-4.43 9.87-9.87 9.87zm5.41-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="#top" class="mob-nav-item active">
+      <span>🏠</span>
+      <small>Home</small>
+    </a>
+    <a href="#services" class="mob-nav-item">
+      <span>🩺</span>
+      <small>Services</small>
+    </a>
+    <button type="button" class="mob-plus-btn" id="mobilePlusBookBtn" aria-label="Quick Book Care">+</button>
+    <a href="#caregivers" class="mob-nav-item">
+      <span>👩‍⚕️</span>
+      <small>Staff</small>
+    </a>
+  </nav>
+  <script src="js/app.js"></script>
+</body>
+</html>
