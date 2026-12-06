@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehSathi Staff</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#F5F7FA;color:#42566a;margin:0;padding:20px}
+main{max-width:480px;margin:0 auto;display:grid;gap:12px}h1{color:#13314C}
+input,select{width:100%;padding:12px;border:1.5px solid #d7dde4;border-radius:12px;font:inherit;box-sizing:border-box}
+button{border:0;border-radius:999px;padding:14px;font-weight:800;background:#1AC98E;color:#06281c;font:inherit;font-weight:800;cursor:pointer}
+.box{background:#fff;border-radius:16px;padding:14px;font-size:.9rem}#m{font-weight:600}
+</style></head><body><main>
+<h1>SehSathi Staff</h1>
+<div class="box">Fill your details, tap <b>Go online</b>, allow notifications and location. You will get an alert when a booking is made near you. The admin must verify you first.</div>
+<input id="n" placeholder="Your name"><input id="p" placeholder="Mobile number" inputmode="numeric" maxlength="10">
+<input id="ql" placeholder="Qualification (e.g. GNM, BPT, 5 yrs experience)"><input id="zn" placeholder="Area you serve (e.g. Model Town)"><input id="bio" placeholder="One line about you">
+<select id="s"><option value="any">All services</option><option value="aide">Home Health Aide</option><option value="elder">Elderly Care</option><option value="hosp">Hospital Assist</option><option value="nurse">Nursing Care</option><option value="physio">Physiotherapy</option><option value="ot">Occupational Therapist</option><option value="speech">Speech Therapist</option><option value="msw">Medical Social Worker</option><option value="meds">Medicine Delivery</option><option value="equip">Medical Equipment Delivery</option><option value="drive">Driver / Patient Transport</option><option value="urgent">24x7 Urgent Assist</option></select>
+<button id="on">Go online</button><button id="off" style="background:#fff;border:2px solid #13314C;color:#13314C">Go offline</button>
+<h2>New bookings near you</h2><div id="alerts"></div><h2>My jobs</h2><div id="jobs"></div><p id="m"></p><div class="box" id="uidBox"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script>
+// SAME config as index.html, plus your Web Push key (Firebase Console > Project settings > Cloud Messaging > Web Push certificates)
+var FB={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",messagingSenderId:"YOUR_SENDER_ID",appId:"YOUR_APP_ID"};
+var VAPID="YOUR_WEB_PUSH_KEY";
+var $=function(i){return document.getElementById(i)},uid,db,watch;
+firebase.initializeApp(FB);db=firebase.firestore();
+firebase.auth().onAuthStateChanged(function(u){if(!u){firebase.auth().signInAnonymously();return}uid=u.uid;lists();$("uidBox").textContent="Your staff ID (send to admin for verification): "+uid});
+function say(t){$("m").textContent=t}
+$("on").onclick=async function(){
+ var n=$("n").value.trim(),p=$("p").value.replace(/\D/g,"");
+ if(!n||p.length!==10){say("Enter your name and 10-digit mobile number.");return}
+ if(!("Notification" in window)||!navigator.geolocation){say("This browser does not support alerts or location.");return}
+ if(await Notification.requestPermission()!=="granted"){say("Please allow notifications.");return}
+ try{
+  var reg=await navigator.serviceWorker.register("firebase-messaging-sw.js");
+  var token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  var cg=db.collection("caregivers").doc(uid),ex=await cg.get();
+  var base={name:n,qual:$("ql").value.trim(),zone:$("zn").value.trim(),bio:$("bio").value.trim(),service:$("s").value,isOnline:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(ex.exists)await cg.update(base);else await cg.set(Object.assign({verified:false},base));
+  await db.collection("caregiver_private").doc(uid).set({fcmToken:token,phone:p},{merge:true});
+  say("You are online. Keep this page open to share your location.");
+  navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(function(g){cg.update({lat:g.coords.latitude,lng:g.coords.longitude,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})},
+   function(){say("Location blocked. Allow location to get nearby bookings.")},{enableHighAccuracy:true});
+  firebase.messaging().onMessage(function(m){alert((m.notification&&m.notification.title||"New booking")+"\n"+(m.notification&&m.notification.body||""))});
+ }catch(e){say("Could not go online: "+e.message)}};
+$("off").onclick=function(){navigator.geolocation.clearWatch(watch);if(uid)db.collection("caregivers").doc(uid).update({isOnline:false});say("You are offline.")};
+
+var fns=firebase.functions(),NX={"Confirmed":"On the way","On the way":"Started","Started":"Completed"};
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function lists(){
+ db.collection("caregiver_private").doc(uid).collection("alerts").where("status","==","open").onSnapshot(function(q){
+  $("alerts").innerHTML=q.docs.length?q.docs.map(function(d){var a=d.data();
+   return '<div class="box"><b>'+esc(a.serviceName)+'</b> · '+Number(a.distKm).toFixed(1)+' km<br>'+esc(a.address)+'<br><small>'+esc(a.when)+'</small><br><button data-acc="'+d.id+'">Accept job</button></div>'}).join(""):'<div class="box">No new bookings nearby.</div>'});
+ db.collection("bookings").where("caregiverId","==",uid).onSnapshot(function(q){
+  var a=q.docs.filter(function(d){return d.data().status!=="Completed"&&d.data().status!=="Cancelled"});
+  $("jobs").innerHTML=a.length?a.map(function(d){var b=d.data(),n=NX[b.status];
+   return '<div class="box"><b>'+esc(b.serviceName)+'</b> <i>'+esc(b.status)+'</i><br>'+esc(b.name)+' · <a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a><br>'+esc(b.address)+(b.lat?'<br><a target="_blank" rel="noopener" href="https://maps.google.com/?q='+b.lat+','+b.lng+'">Open map</a>':'')+(n?'<br><button data-st="'+d.id+'|'+n+'">Mark: '+n+'</button>':'')+'</div>'}).join(""):'<div class="box">No active jobs.</div>'})}
+document.addEventListener("click",async function(e){
+ var a=e.target.closest("[data-acc]"),s=e.target.closest("[data-st]");
+ if(a){a.disabled=true;try{await fns.httpsCallable("acceptBooking")({bookingId:a.dataset.acc});say("Job accepted. Call the customer now.")}catch(x){say(x.message);a.disabled=false}}
+ if(s){var p=s.dataset.st.split("|");s.disabled=true;try{await db.collection("bookings").doc(p[0]).update({status:p[1]})}catch(x){say("Could not update status.");s.disabled=false}}});
+</script></body></html>
