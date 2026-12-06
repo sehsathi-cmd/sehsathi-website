@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehSathi Admin</title>
+<style>
+:root{--navy:#13314C;--mint:#1AC98E;--mintd:#0f8f65;--bg:#F5F7FA;--ink:#42566a;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:16px 16px 64px}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:14px}
+h1,h2,h3{color:var(--navy)}
+.top{background:var(--navy);color:#fff;padding:16px 18px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{color:#fff;font-size:1.35rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:0;border-radius:999px;padding:9px 14px;background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.tab.on{background:var(--mint);color:#06281c}
+.card{background:#fff;border-radius:var(--r);padding:16px;display:grid;gap:10px;box-shadow:0 2px 8px #13314c0d}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid #d7dde4;border-radius:12px;font:inherit;background:#fff}
+button.act{border:0;border-radius:999px;padding:11px 16px;background:var(--mint);color:#06281c;font-weight:800;cursor:pointer}
+button.sm{padding:6px 11px;font-size:.78rem;border-radius:999px;border:0;cursor:pointer;font-weight:700;background:#eef2f6;color:var(--navy)}
+button.sm.ok{background:#e8fbf3;color:var(--mintd)}
+button.sm.warn{background:#fdecea;color:#b3261e}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e6ebf0;border-radius:14px;flex-wrap:wrap}
+.row b{color:var(--navy)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#e8fbf3;color:var(--mintd);font-size:.74rem;font-weight:700}
+.pill.off{background:#f1f3f5;color:#6c757d}
+.msg{font-size:.85rem;font-weight:700;color:var(--mintd);min-height:1.2em}
+.err{color:#b3261e}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <b>SehSathi Control Panel</b>
+      <div style="font-size:.8rem;color:#c9d8e6">Bookings · Staff · Services · Feedbacks</div>
+    </div>
+    <button class="tab" id="lockBtn" hidden>Lock</button>
+  </header>
+
+  <section class="card" id="gate">
+    <h2>Admin Unlock</h2>
+    <p style="font-size:.88rem">Apna Admin PIN daalein.</p>
+    <div class="grid2">
+      <input type="password" id="pinInput" placeholder="Enter Admin PIN" autocomplete="current-password">
+      <button class="act" id="unlockBtn" type="button">Unlock Panel</button>
+    </div>
+    <p class="msg err" id="gateMsg"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tabs" style="margin-bottom:12px">
+      <button class="tab on" data-pane="pBook">Bookings</button>
+      <button class="tab" data-pane="pStaff">Staff</button>
+      <button class="tab" data-pane="pSvc">Services</button>
+      <button class="tab" data-pane="pFb">Feedbacks</button>
+    </div>
+    <p class="msg" id="statusMsg"></p>
+
+    <div class="card" id="pBook">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Bookings</h2>
+        <button class="sm" onclick="loadBookings()">Refresh</button>
+      </div>
+      <div id="bookingsBox">Loading…</div>
+    </div>
+
+    <div class="card" id="pStaff" hidden>
+      <h2>Add New Staff</h2>
+      <form id="addStaffForm">
+        <div class="grid2">
+          <input id="stName" placeholder="Full Name" required>
+          <input id="stPhone" placeholder="10-digit Mobile" inputmode="numeric" maxlength="10">
+          <input id="stRole" placeholder="Role (e.g. Nurse / GDA / Physio)" required>
+          <input id="stQual" placeholder="Qualification (e.g. ANM, 4 yrs exp)">
+          <input id="stZone" placeholder="Area / Zone" value="Bathinda">
+          <select id="stSvc">
+            <option value="aide">Home Health Aide</option>
+            <option value="elder">Elderly Care</option>
+            <option value="hosp">Hospital Assist</option>
+            <option value="nurse">Nursing Care</option>
+            <option value="physio">Physiotherapy</option>
+            <option value="ot">Occupational Therapist</option>
+            <option value="speech">Speech Therapist</option>
+            <option value="msw">Medical Social Worker</option>
+            <option value="meds">Medicine Delivery</option>
+            <option value="equip">Medical Equipment Delivery</option>
+            <option value="drive">Driver / Patient Transport</option>
+            <option value="urgent">24x7 Urgent Assist</option>
+            <option value="any">All Services</option>
+          </select>
+        </div>
+        <input id="stPhoto" placeholder="Photo URL (optional)" style="margin-top:8px">
+        <button class="act" type="submit" style="margin-top:10px">+ Add Staff</button>
+      </form>
+      <h3 style="margin-top:8px">Existing Staff</h3>
+      <div id="staffBox">Loading…</div>
+    </div>
+
+    <div class="card" id="pSvc" hidden>
+      <h2>Add / Update Service</h2>
+      <form id="addSvcForm">
+        <div class="grid2">
+          <input id="svId" placeholder="Slug ID (e.g. home_iv)" required>
+          <input id="svIcon" placeholder="Emoji (e.g. 🩺)" value="🩺" required>
+          <input id="svTitle" placeholder="Service Title" required>
+          <input id="svPrice" placeholder="Price (e.g. ₹299/hr)" required>
+          <input id="svOrder" type="number" placeholder="Sort Order" value="13">
+        </div>
+        <button class="act" type="submit" style="margin-top:10px">+ Save Service</button>
+      </form>
+      <h3 style="margin-top:8px">Services</h3>
+      <div id="svcBox">Loading…</div>
+    </div>
+
+    <div class="card" id="pFb" hidden>
+      <h2>Customer Feedbacks</h2>
+      <div id="fbBox">Loading…</div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB_URL = "https://bizsoqjurciotisgpvyt.supabase.co";
+var SB_KEY = "sb_publishable_kTd4kB_wXYM-7fkXfyfURw_MWswVziw";
+var ADMIN_PIN = "2026";
+
+var $ = function(id){ return document.getElementById(id); };
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+var staffCache = [];
+
+function esc(v){ var d = document.createElement("div"); d.textContent = v == null ? "" : String(v); return d.innerHTML; }
+function notify(t, isErr){
+  var m = $("statusMsg");
+  m.className = isErr ? "msg err" : "msg";
+  m.textContent = t;
+}
+
+function setUnlocked(unlocked){
+  $("gate").hidden = unlocked;
+  $("panel").hidden = !unlocked;
+  $("lockBtn").hidden = !unlocked;
+  if (unlocked){
+    sessionStorage.sehsathi_admin_auth = "1";
+    loadAll();
+  }
+}
+
+$("unlockBtn").onclick = function(){
+  if ($("pinInput").value === ADMIN_PIN){
+    $("gateMsg").textContent = "";
+    setUnlocked(true);
+  } else {
+    $("gateMsg").textContent = "Galat PIN. Dobara koshish karein.";
+  }
+};
+$("lockBtn").onclick = function(){
+  sessionStorage.removeItem("sehsathi_admin_auth");
+  $("pinInput").value = "";
+  setUnlocked(false);
+};
+
+document.querySelectorAll(".tabs .tab[data-pane]").forEach(function(btn){
+  btn.onclick = function(){
+    var pane = btn.dataset.pane;
+    document.querySelectorAll(".tabs .tab[data-pane]").forEach(function(b){ b.classList.toggle("on", b === btn); });
+    ["pBook","pStaff","pSvc","pFb"].forEach(function(id){ $(id).hidden = id !== pane; });
+  };
+});
+
+async function loadAll(){
+  await loadStaff();
+  await Promise.all([loadBookings(), loadServices(), loadFeedbacks()]);
+}
+
+async function loadBookings(){
+  var { data, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(50);
+  if (error){ notify("Bookings error: " + error.message, true); return; }
+  if (!data || !data.length){ $("bookingsBox").innerHTML = "<p>Koi booking nahi mili.</p>"; return; }
+
+  var statuses = ["Requested","Confirmed","On the way","Started","Completed","Cancelled"];
+  $("bookingsBox").innerHTML = data.map(function(b){
+    var opts = statuses.map(function(st){
+      return '<option value="' + esc(st) + '"' + (b.status === st ? " selected" : "") + '>' + esc(st) + '</option>';
+    }).join("");
+    var staffOpts = '<option value="">-- Assign Staff --</option>' + staffCache.map(function(s){
+      return '<option value="' + esc(s.name) + '"' + (b.caregiver_name === s.name ? " selected" : "") + '>' + esc(s.name) + '</option>';
+    }).join("");
+
+    return '<div class="row">' +
+      '<div>' +
+        '<b>' + esc(b.service_name) + '</b> <span class="pill">' + esc(b.status || "Requested") + '</span><br>' +
+        '<span>' + esc(b.customer_name) + ' · <a href="tel:' + esc(String(b.phone || "").replace(/\D/g,"")) + '">' + esc(b.phone || "") + '</a></span><br>' +
+        '<small>' + esc(b.address) + ' · When: ' + esc(b.when_slot || "Now") + '</small>' +
+        (b.notes ? '<br><small>Notes: ' + esc(b.notes) + '</small>' : '') +
+        (b.lat != null && b.lng != null ? '<br><a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + b.lat + ',' + b.lng + '">📍 View Map</a>' : '') +
+      '</div>' +
+      '<div style="display:grid;gap:6px;min-width:170px">' +
+        '<select onchange="updateBookingStatus(' + b.id + ', this.value)">' + opts + '</select>' +
+        '<select onchange="assignBookingStaff(' + b.id + ', this.value)">' + staffOpts + '</select>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window.updateBookingStatus = async function(id, status){
+  var { error } = await sb.from("bookings").update({ status: status }).eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Booking #" + id + " status -> " + status); loadBookings(); }
+};
+
+window.assignBookingStaff = async function(id, staffName){
+  var { error } = await sb.from("bookings").update({
+    caregiver_name: staffName || null,
+    status: staffName ? "Confirmed" : "Requested"
+  }).eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Booking #" + id + " staff updated."); loadBookings(); }
+};
+
+async function loadStaff(){
+  var { data, error } = await sb.from("staff").select("*").order("id", { ascending: false });
+  if (error){ notify("Staff error: " + error.message, true); return; }
+  staffCache = data || [];
+  if (!staffCache.length){ $("staffBox").innerHTML = "<p>Abhi koi staff add nahi hai.</p>"; return; }
+
+  $("staffBox").innerHTML = staffCache.map(function(s){
+    return '<div class="row">' +
+      '<div>' +
+        '<b>' + esc(s.name) + '</b> ' +
+        '<span class="pill ' + (s.is_available ? "" : "off") + '">' + (s.is_available ? "Available" : "Hidden") + '</span> ' +
+        '<span class="pill ' + (s.is_online ? "" : "off") + '">' + (s.is_online ? "Online" : "Offline") + '</span><br>' +
+        '<small>' + esc(s.role || "") + (s.qual ? " · " + esc(s.qual) : "") + ' · 📍 ' + esc(s.zone || "Bathinda") + '</small>' +
+        (s.phone ? '<br><small>📞 ' + esc(s.phone) + '</small>' : '') +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="sm ok" onclick="toggleStaffAvail(' + s.id + ',' + (!s.is_available) + ')">' + (s.is_available ? "Hide" : "Show") + '</button>' +
+        '<button class="sm warn" onclick="deleteRow(\'staff\',' + s.id + ',loadStaff)">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+$("addStaffForm").onsubmit = async function(e){
+  e.preventDefault();
+  var { error } = await sb.from("staff").insert([{
+    name: $("stName").value.trim(),
+    phone: $("stPhone").value.replace(/\D/g,"") || null,
+    role: $("stRole").value.trim(),
+    qual: $("stQual").value.trim() || null,
+    zone: $("stZone").value.trim() || "Bathinda",
+    service_id: $("stSvc").value,
+    photo_url: $("stPhoto").value.trim() || null,
+    is_available: true,
+    is_online: false
+  }]);
+  if (error){ notify("Add staff error: " + error.message, true); return; }
+  $("addStaffForm").reset();
+  $("stZone").value = "Bathinda";
+  notify("Naya staff add ho gaya.");
+  await loadStaff();
+  loadBookings();
+};
+
+window.toggleStaffAvail = async function(id, nextVal){
+  var { error } = await sb.from("staff").update({ is_available: nextVal }).eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Staff visibility updated."); loadStaff(); }
+};
+
+async function loadServices(){
+  var { data, error } = await sb.from("services").select("*").order("sort_order", { ascending: true });
+  if (error){ notify("Services error: " + error.message, true); return; }
+  if (!data || !data.length){ $("svcBox").innerHTML = "<p>Table mein custom services nahi hain (default services chal rahi hain).</p>"; return; }
+
+  $("svcBox").innerHTML = data.map(function(sv){
+    return '<div class="row">' +
+      '<div>' +
+        '<b>' + esc(sv.icon || "🩺") + ' ' + esc(sv.title) + '</b> — <span>' + esc(sv.price) + '</span> ' +
+        '<span class="pill ' + (sv.is_active ? "" : "off") + '">' + (sv.is_active ? "Active" : "Inactive") + '</span><br>' +
+        '<small>ID: ' + esc(sv.id) + ' · Order: ' + esc(sv.sort_order ?? 1) + '</small>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="sm ok" onclick="toggleService(\'' + esc(sv.id) + '\',' + (!sv.is_active) + ')">' + (sv.is_active ? "Disable" : "Enable") + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+$("addSvcForm").onsubmit = async function(e){
+  e.preventDefault();
+  var { error } = await sb.from("services").upsert([{
+    id: $("svId").value.trim().toLowerCase().replace(/\s+/g,"_"),
+    icon: $("svIcon").value.trim() || "🩺",
+    title: $("svTitle").value.trim(),
+    price: $("svPrice").value.trim(),
+    sort_order: Number($("svOrder").value) || 10,
+    is_active: true
+  }], { onConflict: "id" });
+  if (error){ notify("Service save error: " + error.message, true); return; }
+  $("addSvcForm").reset();
+  $("svIcon").value = "🩺";
+  notify("Service save/update ho gayi.");
+  loadServices();
+};
+
+window.toggleService = async function(id, nextVal){
+  var { error } = await sb.from("services").update({ is_active: nextVal }).eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Service status updated."); loadServices(); }
+};
+
+async function loadFeedbacks(){
+  var { data, error } = await sb.from("feedbacks").select("*").order("created_at", { ascending: false }).limit(30);
+  if (error){ notify("Feedback error: " + error.message, true); return; }
+  if (!data || !data.length){ $("fbBox").innerHTML = "<p>Koi feedback nahi hai.</p>"; return; }
+
+  $("fbBox").innerHTML = data.map(function(f){
+    var approved = f.is_approved !== false;
+    return '<div class="row">' +
+      '<div>' +
+        '<b>' + esc(f.customer_name) + '</b> (' + "★".repeat(Number(f.rating) || 5) + ') ' +
+        '<span class="pill ' + (approved ? "" : "off") + '">' + (approved ? "Approved" : "Hidden") + '</span><br>' +
+        '<small>' + esc(f.service_name || "") + '</small>' +
+        (f.comment ? '<p style="margin-top:4px">' + esc(f.comment) + '</p>' : '') +
+      '</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="sm ok" onclick="toggleFeedback(' + f.id + ',' + (!approved) + ')">' + (approved ? "Hide" : "Approve") + '</button>' +
+        '<button class="sm warn" onclick="deleteRow(\'feedbacks\',' + f.id + ',loadFeedbacks)">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window.toggleFeedback = async function(id, nextVal){
+  var { error } = await sb.from("feedbacks").update({ is_approved: nextVal }).eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Feedback visibility updated."); loadFeedbacks(); }
+};
+
+window.deleteRow = async function(table, id, reloadFn){
+  var { error } = await sb.from(table).delete().eq("id", id);
+  if (error) notify(error.message, true);
+  else { notify("Record delete ho gaya."); reloadFn(); }
+};
+
+if (sessionStorage.sehsathi_admin_auth === "1"){
+  setUnlocked(true);
+}
+</script>
+</body>
+</html>

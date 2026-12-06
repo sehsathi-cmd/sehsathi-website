@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehSathi Staff — Supabase</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#F5F7FA;color:#42566a;margin:0;padding:20px}
+main{max-width:480px;margin:0 auto;display:grid;gap:12px}
+h1,h2{color:#13314C;margin:8px 0 0}
+input,select{width:100%;padding:12px;border:1.5px solid #d7dde4;border-radius:12px;font:inherit;box-sizing:border-box;background:#fff}
+button{border:0;border-radius:999px;padding:13px 16px;font:inherit;font-weight:800;background:#1AC98E;color:#06281c;cursor:pointer}
+button.sec{background:#fff;border:2px solid #13314C;color:#13314C}
+button.acc{background:#13314C;color:#fff;margin-top:8px}
+.box{background:#fff;border-radius:16px;padding:14px;font-size:.9rem;line-height:1.45}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#e8fbf3;color:#0f8f65;font-size:.75rem;font-weight:700}
+#m{font-weight:700;color:#13314C}
+</style>
+</head>
+<body>
+<main>
+  <h1>SehSathi Staff</h1>
+  <div class="box">
+    Fill your details, tap <b>Go online</b>, and allow location so nearby bookings can reach you. Keep this tab open while online.
+  </div>
+
+  <input id="n" placeholder="Your name">
+  <input id="p" placeholder="Mobile number" inputmode="numeric" maxlength="10">
+  <input id="ql" placeholder="Qualification (e.g. GNM, BPT, 5 yrs experience)">
+  <input id="zn" placeholder="Area you serve (e.g. Model Town, Bathinda)">
+  <input id="bio" placeholder="One line about you">
+
+  <select id="s">
+    <option value="any">All services</option>
+    <option value="aide">Home Health Aide</option>
+    <option value="elder">Elderly Care</option>
+    <option value="hosp">Hospital Assist</option>
+    <option value="nurse">Nursing Care</option>
+    <option value="physio">Physiotherapy</option>
+    <option value="ot">Occupational Therapist</option>
+    <option value="speech">Speech Therapist</option>
+    <option value="msw">Medical Social Worker</option>
+    <option value="meds">Medicine Delivery</option>
+    <option value="equip">Medical Equipment Delivery</option>
+    <option value="drive">Driver / Patient Transport</option>
+    <option value="urgent">24x7 Urgent Assist</option>
+  </select>
+
+  <button id="on">Go online</button>
+  <button id="off" class="sec">Go offline</button>
+
+  <h2>New bookings</h2>
+  <div id="alerts"><div class="box">Loading alerts…</div></div>
+
+  <h2>My jobs</h2>
+  <div id="jobs"><div class="box">Loading jobs…</div></div>
+
+  <p id="m"></p>
+  <div class="box" id="uidBox"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB_URL = "https://bizsoqjurciotisgpvyt.supabase.co";
+var SB_KEY = "sb_publishable_kTd4kB_wXYM-7fkXfyfURw_MWswVziw";
+
+var $ = function(i){ return document.getElementById(i); };
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var staffId = localStorage.sehsathi_staff_id || ("stf_" + Math.random().toString(36).slice(2, 10));
+localStorage.sehsathi_staff_id = staffId;
+$("uidBox").textContent = "Your Staff ID: " + staffId;
+
+var watch = null;
+var currentStaffName = "";
+var NX = { "Requested": "On the way", "Confirmed": "On the way", "On the way": "Started", "Started": "Completed" };
+
+function say(t){ $("m").textContent = t; }
+function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+function roleLabel(val){
+  var opt = $("s").querySelector('option[value="' + val + '"]');
+  return opt ? opt.textContent : "Caregiver";
+}
+
+function distKm(lat1, lon1, lat2, lon2){
+  if ([lat1, lon1, lat2, lon2].some(function(v){ return typeof v !== "number" || isNaN(v); })) return 0;
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon/2) * Math.sin(dLon/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function upsertStaff(extra){
+  var n = $("n").value.trim();
+  var p = $("p").value.replace(/\D/g, "");
+  var svc = $("s").value;
+  currentStaffName = n || currentStaffName || "Staff";
+
+  var payload = Object.assign({
+    device_id: staffId,
+    name: n || "Staff Member",
+    phone: p || null,
+    role: svc === "any" ? "All Services Caregiver" : roleLabel(svc),
+    qual: $("ql").value.trim() || null,
+    zone: $("zn").value.trim() || "Bathinda",
+    bio: $("bio").value.trim() || null,
+    service_id: svc,
+    is_available: true,
+    is_online: true,
+    updated_at: new Date().toISOString()
+  }, extra || {});
+
+  var { data: existing } = await sb.from("staff").select("id").eq("device_id", staffId).limit(1);
+  if (existing && existing.length){
+    await sb.from("staff").update(payload).eq("id", existing[0].id);
+  } else {
+    await sb.from("staff").insert([payload]);
+  }
+}
+
+$("on").onclick = async function(){
+  var n = $("n").value.trim();
+  var p = $("p").value.replace(/\D/g, "");
+  if (!n || !/^[6-9]\d{9}$/.test(p)){ say("Apna naam aur valid 10-digit mobile number dalein."); return; }
+
+  try {
+    await upsertStaff({ is_online: true, is_available: true });
+    say("Aap online hain. Location update ho rahi hai…");
+
+    if (watch !== null && navigator.geolocation){
+      navigator.geolocation.clearWatch(watch);
+    }
+    if (navigator.geolocation){
+      watch = navigator.geolocation.watchPosition(
+        async function(g){
+          await upsertStaff({
+            lat: g.coords.latitude,
+            lng: g.coords.longitude,
+            is_online: true,
+            updated_at: new Date().toISOString()
+          });
+        },
+        function(){ say("Location permission allow karein taaki nazdeeki bookings mil sakein."); },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    }
+    refreshLists();
+  } catch (e){
+    say("Online karte waqt error: " + e.message);
+  }
+};
+
+$("off").onclick = async function(){
+  if (watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(watch);
+  await sb.from("staff").update({ is_online: false, updated_at: new Date().toISOString() }).eq("device_id", staffId);
+  say("Aap ab offline hain.");
+};
+
+async function loadAlerts(){
+  var { data: alerts } = await sb.from("staff_alerts").select("*").eq("status", "open").order("created_at", { ascending: false });
+  if (alerts && alerts.length){
+    $("alerts").innerHTML = alerts.map(function(a){
+      return '<div class="box"><b>' + esc(a.service_name) + '</b> · ' + Number(a.dist_km || 0).toFixed(1) + ' km<br>' +
+        esc(a.address) + '<br><small>' + esc(a.when_slot || "Now") + '</small><br>' +
+        '<button class="acc" data-acc-alert="' + a.id + '" data-bid="' + a.booking_id + '">Accept job</button></div>';
+    }).join("");
+    return;
+  }
+
+  var { data: openBookings } = await sb.from("bookings").select("*").is("caregiver_id", null).eq("status", "Requested").order("created_at", { ascending: false }).limit(10);
+  if (openBookings && openBookings.length){
+    var { data: stRow } = await sb.from("staff").select("lat,lng").eq("device_id", staffId).limit(1);
+    var myLat = stRow && stRow[0] ? stRow[0].lat : null;
+    var myLng = stRow && stRow[0] ? stRow[0].lng : null;
+
+    $("alerts").innerHTML = openBookings.map(function(b){
+      var km = (myLat != null && myLng != null && b.lat != null && b.lng != null) ? distKm(myLat, myLng, b.lat, b.lng).toFixed(1) + " km · " : "";
+      return '<div class="box"><b>' + esc(b.service_name) + '</b> · ' + km + '<span class="tag">' + esc(b.status) + '</span><br>' +
+        esc(b.address) + '<br><small>' + esc(b.when_slot || "Now") + '</small><br>' +
+        '<button class="acc" data-bid="' + b.id + '">Accept job</button></div>';
+    }).join("");
+  } else {
+    $("alerts").innerHTML = '<div class="box">No new bookings nearby.</div>';
+  }
+}
+
+async function loadJobs(){
+  var { data, error } = await sb.from("bookings").select("*").eq("caregiver_id", staffId).order("created_at", { ascending: false });
+  if (error || !data){ $("jobs").innerHTML = '<div class="box">No active jobs.</div>'; return; }
+
+  var active = data.filter(function(b){ return b.status !== "Completed" && b.status !== "Cancelled"; });
+  $("jobs").innerHTML = active.length ? active.map(function(b){
+    var nextSt = NX[b.status] || "Completed";
+    return '<div class="box"><b>' + esc(b.service_name) + '</b> <span class="tag">' + esc(b.status) + '</span><br>' +
+      esc(b.customer_name) + ' · <a href="tel:' + esc(String(b.phone || "").replace(/\D/g,"")) + '">' + esc(b.phone || "") + '</a><br>' +
+      esc(b.address) +
+      (b.lat != null && b.lng != null ? '<br><a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + b.lat + ',' + b.lng + '">Open map</a>' : '') +
+      (b.status !== "Completed" ? '<br><button class="acc" data-st="' + b.id + '|' + nextSt + '">Mark: ' + nextSt + '</button>' : '') +
+      '</div>';
+  }).join("") : '<div class="box">No active jobs.</div>';
+}
+
+function refreshLists(){
+  loadAlerts();
+  loadJobs();
+}
+
+document.addEventListener("click", async function(e){
+  var accBtn = e.target.closest("[data-bid]");
+  var stBtn = e.target.closest("[data-st]");
+
+  if (accBtn){
+    accBtn.disabled = true;
+    var bid = Number(accBtn.dataset.bid);
+    var alertId = accBtn.dataset.accAlert ? Number(accBtn.dataset.accAlert) : null;
+    var sName = $("n").value.trim() || currentStaffName || "Assigned Staff";
+
+    var { error } = await sb.from("bookings").update({
+      caregiver_id: staffId,
+      caregiver_name: sName,
+      status: "Confirmed"
+    }).eq("id", bid).is("caregiver_id", null);
+
+    if (error){
+      say("Job accept nahi ho payi: " + error.message);
+      accBtn.disabled = false;
+    } else {
+      if (alertId) await sb.from("staff_alerts").update({ status: "accepted" }).eq("id", alertId);
+      say("Job accepted! Ab customer ko call karein.");
+      refreshLists();
+    }
+  }
+
+  if (stBtn){
+    stBtn.disabled = true;
+    var parts = stBtn.dataset.st.split("|");
+    var { error: stErr } = await sb.from("bookings").update({ status: parts[1] }).eq("id", Number(parts[0]));
+    if (stErr){
+      say("Status update nahi ho paya: " + stErr.message);
+      stBtn.disabled = false;
+    } else {
+      say("Status updated to " + parts[1]);
+      refreshLists();
+    }
+  }
+});
+
+refreshLists();
+setInterval(refreshLists, 10000);
+</script>
+</body>
+</html>

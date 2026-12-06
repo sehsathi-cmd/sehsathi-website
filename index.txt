@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehSathi — Home Care & Hospital Escort</title>
+<style>
+:root{
+  --navy:#13314C;
+  --mint:#1AC98E;
+  --mintd:#0f8f65;
+  --bg:#F5F7FA;
+  --ink:#42566a;
+  --line:#e3e8ee;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px;line-height:1.45}
+.hero{background:linear-gradient(135deg,#0f273d,#13314C 60%,#164b60);color:#fff;padding:20px 18px 24px}
+.hero-inner{max-width:680px;margin:0 auto}
+.brand{font-size:1.45rem;font-weight:900;letter-spacing:.2px}
+.tagline{font-size:.9rem;color:#cce8df;margin-top:4px}
+.subtag{font-size:.78rem;color:#9ec4dc;margin-top:2px}
+.wrap{max-width:680px;margin:14px auto 0;padding:0 14px;display:grid;gap:14px}
+.card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 2px 10px #13314c0a;border:1px solid #edf1f5}
+h2{color:var(--navy);font-size:1.1rem;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.svc{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-align:left;cursor:pointer;display:grid;gap:4px;transition:.15s}
+.svc:hover,.svc.on{border-color:var(--mint);background:#f2fcf8}
+.svc-ico{font-size:1.4rem}
+.svc-t{font-weight:800;color:var(--navy);font-size:.9rem}
+.svc-p{font-size:.82rem;color:var(--mintd);font-weight:700}
+label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #d7dde4;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.btn{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--mint);color:#06281c}
+.btn.sec{background:#eef3f7;color:var(--navy)}
+.btn.full{width:100%;margin-top:12px}
+.row-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.msg{margin-top:10px;font-weight:700;font-size:.88rem;color:var(--mintd)}
+.err{color:#b3261e}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;margin-top:10px}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8fbf3;color:var(--mintd);font-size:.75rem;font-weight:800}
+.staff-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#e3f6ef;color:var(--navy);display:grid;place-items:center;font-weight:900;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px;z-index:20}
+.nav button{border:0;background:none;padding:6px 12px;border-radius:999px;font:inherit;font-size:.82rem;font-weight:800;color:#627588;cursor:pointer}
+.nav button.on{background:#e8fbf3;color:var(--navy)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">SehSathi</div>
+    <div class="tagline">Ghar Se Hospital Tak, Har Kadam Saath.</div>
+    <div class="subtag">Healthcare • Patient Assistance • Home Support</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: HOME / BOOKING -->
+  <section id="tabHome">
+    <div class="card">
+      <h2>1. Select Service</h2>
+      <div class="grid" id="svcGrid">Loading services…</div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>2. Book Care / Escort</h2>
+      <form id="bookForm">
+        <label for="bSvc">Selected Service</label>
+        <select id="bSvc"></select>
+
+        <label for="bName">Patient / Customer Name *</label>
+        <input id="bName" placeholder="Enter full name" required>
+
+        <label for="bPhone">Mobile Number (10 digits) *</label>
+        <input id="bPhone" placeholder="98XXXXXXXX" inputmode="numeric" maxlength="10" required>
+
+        <label for="bAddr">Full Address / Hospital Name *</label>
+        <input id="bAddr" placeholder="House/Street, Area, Bathinda or Hospital" required>
+
+        <div class="row-inline">
+          <button type="button" class="btn sec" id="locBtn">📍 Use Current GPS</button>
+          <span id="locText" style="font-size:.8rem;color:#5c7082">Location not captured yet</span>
+        </div>
+
+        <label for="bWhen">When Needed</label>
+        <select id="bWhen">
+          <option value="Now (Express ~2 hrs)">Now (Express ~2 hrs)</option>
+          <option value="Today Evening">Today Evening</option>
+          <option value="Tomorrow Morning">Tomorrow Morning</option>
+          <option value="Scheduled / Multi-day">Scheduled / Multi-day</option>
+        </select>
+
+        <label for="bNotes">Notes (Optional)</label>
+        <textarea id="bNotes" placeholder="Mobility support, prescription details, attendant preference…"></textarea>
+
+        <button type="submit" class="btn full">Confirm Booking Request</button>
+      </form>
+      <div class="msg" id="bookMsg"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MY BOOKINGS -->
+  <section id="tabBook" hidden>
+    <div class="card">
+      <div class="item-top">
+        <h2>My Bookings</h2>
+        <button type="button" class="btn sec" id="refreshBookBtn">Refresh</button>
+      </div>
+      <div id="myBookingsBox">Loading bookings…</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STAFF -->
+  <section id="tabStaff" hidden>
+    <div class="card">
+      <h2>Available Caregivers & Staff</h2>
+      <div id="staffListBox">Loading staff…</div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PROFILE & FEEDBACK -->
+  <section id="tabProfile" hidden>
+    <div class="card">
+      <h2>Share Feedback</h2>
+      <form id="fbForm">
+        <label for="fName">Your Name *</label>
+        <input id="fName" placeholder="Your name" required>
+
+        <label for="fSvc">Service Used</label>
+        <input id="fSvc" placeholder="e.g. Hospital Assist / Nursing Care">
+
+        <label for="fRating">Rating</label>
+        <select id="fRating">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★☆ (4)</option>
+          <option value="3">★★★☆☆ (3)</option>
+          <option value="2">★★☆☆☆ (2)</option>
+          <option value="1">★☆☆☆☆ (1)</option>
+        </select>
+
+        <label for="fComment">Comment</label>
+        <textarea id="fComment" placeholder="Tell us about your experience…"></textarea>
+
+        <button type="submit" class="btn full">Submit Feedback</button>
+      </form>
+      <div class="msg" id="fbMsg"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Recent Reviews</h2>
+      <div id="fbListBox">Loading reviews…</div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button type="button" class="on" data-tab="tabHome">Home</button>
+  <button type="button" data-tab="tabBook">Bookings</button>
+  <button type="button" data-tab="tabStaff">Staff</button>
+  <button type="button" data-tab="tabProfile">Profile</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB_URL = "https://bizsoqjurciotisgpvyt.supabase.co";
+var SB_KEY = "sb_publishable_kTd4kB_wXYM-7fkXfyfURw_MWswVziw";
+
+var DEFAULT_SERVICES = [
+  { id:"aide", icon:"🩺", title:"Home Health Aide", price:"₹299/hr", sort_order:1 },
+  { id:"elder", icon:"👵", title:"Elderly Care", price:"₹349/hr", sort_order:2 },
+  { id:"hosp", icon:"🏥", title:"Hospital Assist", price:"₹399/visit", sort_order:3 },
+  { id:"nurse", icon:"💉", title:"Nursing Care", price:"₹499/hr", sort_order:4 },
+  { id:"physio", icon:"🦴", title:"Physiotherapy", price:"₹449/session", sort_order:5 },
+  { id:"ot", icon:"🤲", title:"Occupational Therapy", price:"₹449/session", sort_order:6 },
+  { id:"speech", icon:"🗣️", title:"Speech Therapy", price:"₹449/session", sort_order:7 },
+  { id:"msw", icon:"🤝", title:"Medical Social Worker", price:"₹349/visit", sort_order:8 },
+  { id:"meds", icon:"💊", title:"Medicine Delivery", price:"₹49 + meds", sort_order:9 },
+  { id:"equip", icon:"🦽", title:"Equipment Delivery", price:"₹99 + rental", sort_order:10 },
+  { id:"drive", icon:"🚗", title:"Patient Transport", price:"₹199/trip", sort_order:11 },
+  { id:"urgent", icon:"🚨", title:"24x7 Urgent Assist", price:"₹599/hr", sort_order:12 }
+];
+
+var $ = function(id){ return document.getElementById(id); };
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+var clientId = localStorage.sehsathi_client_id || ("cli_" + Math.random().toString(36).slice(2, 10));
+localStorage.sehsathi_client_id = clientId;
+
+var servicesData = [];
+var gpsCoords = { lat: null, lng: null };
+
+function esc(v){ var d = document.createElement("div"); d.textContent = v == null ? "" : String(v); return d.innerHTML; }
+
+document.querySelectorAll(".nav button").forEach(function(btn){
+  btn.onclick = function(){
+    var target = btn.dataset.tab;
+    document.querySelectorAll(".nav button").forEach(function(b){ b.classList.toggle("on", b === btn); });
+    ["tabHome","tabBook","tabStaff","tabProfile"].forEach(function(id){ $(id).hidden = id !== target; });
+    if (target === "tabBook") loadMyBookings();
+    if (target === "tabStaff") loadStaffList();
+    if (target === "tabProfile") loadFeedbacks();
+  };
+});
+
+async function loadServices(){
+  var { data } = await sb.from("services").select("*").eq("is_active", true).order("sort_order", { ascending: true });
+  servicesData = (data && data.length) ? data : DEFAULT_SERVICES;
+
+  $("svcGrid").innerHTML = servicesData.map(function(s, idx){
+    return '<button type="button" class="svc' + (idx === 0 ? " on" : "") + '" data-id="' + esc(s.id) + '">' +
+      '<span class="svc-ico">' + esc(s.icon || "🩺") + '</span>' +
+      '<span class="svc-t">' + esc(s.title) + '</span>' +
+      '<span class="svc-p">' + esc(s.price) + '</span>' +
+    '</button>';
+  }).join("");
+
+  $("bSvc").innerHTML = servicesData.map(function(s){
+    return '<option value="' + esc(s.id) + '">' + esc(s.title) + ' (' + esc(s.price) + ')</option>';
+  }).join("");
+
+  $("svcGrid").querySelectorAll(".svc").forEach(function(el){
+    el.onclick = function(){
+      $("svcGrid").querySelectorAll(".svc").forEach(function(x){ x.classList.remove("on"); });
+      el.classList.add("on");
+      $("bSvc").value = el.dataset.id;
+    };
+  });
+}
+
+$("bSvc").onchange = function(){
+  $("svcGrid").querySelectorAll(".svc").forEach(function(x){
+    x.classList.toggle("on", x.dataset.id === $("bSvc").value);
+  });
+};
+
+$("locBtn").onclick = function(){
+  if (!navigator.geolocation){
+    $("locText").textContent = "GPS not supported on this device.";
+    return;
+  }
+  $("locText").textContent = "Fetching GPS…";
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      gpsCoords.lat = pos.coords.latitude;
+      gpsCoords.lng = pos.coords.longitude;
+      $("locText").textContent = "GPS captured (" + gpsCoords.lat.toFixed(4) + ", " + gpsCoords.lng.toFixed(4) + ")";
+    },
+    function(){
+      $("locText").textContent = "Permission denied. You can still type address manually.";
+    },
+    { enableHighAccuracy: true, timeout: 12000 }
+  );
+};
+
+$("bookForm").onsubmit = async function(e){
+  e.preventDefault();
+  var name = $("bName").value.trim();
+  var phone = $("bPhone").value.replace(/\D/g, "");
+  var addr = $("bAddr").value.trim();
+  var svcId = $("bSvc").value;
+  var svcObj = servicesData.find(function(x){ return x.id === svcId; }) || { title: svcId };
+
+  if (!name || !/^[6-9]\d{9}$/.test(phone) || !addr){
+    $("bookMsg").className = "msg err";
+    $("bookMsg").textContent = "Please enter valid name, 10-digit mobile number, and address.";
+    return;
+  }
+
+  var { data: inserted, error } = await sb.from("bookings").insert([{
+    client_id: clientId,
+    service_id: svcId,
+    service_name: svcObj.title,
+    customer_name: name,
+    phone: phone,
+    address: addr,
+    lat: gpsCoords.lat,
+    lng: gpsCoords.lng,
+    when_slot: $("bWhen").value,
+    notes: $("bNotes").value.trim() || null,
+    status: "Requested"
+  }]).select().single();
+
+  if (error){
+    $("bookMsg").className = "msg err";
+    $("bookMsg").textContent = "Booking error: " + error.message;
+    return;
+  }
+
+  if (inserted && inserted.id){
+    await sb.from("staff_alerts").insert([{
+      booking_id: inserted.id,
+      service_name: svcObj.title,
+      address: addr,
+      when_slot: $("bWhen").value,
+      status: "open"
+    }]);
+  }
+
+  $("bookMsg").className = "msg";
+  $("bookMsg").textContent = "Booking submitted! Check 'Bookings' tab for live updates.";
+  $("bookForm").reset();
+  gpsCoords = { lat: null, lng: null };
+  $("locText").textContent = "Location not captured yet";
+};
+
+async function loadMyBookings(){
+  var { data, error } = await sb.from("bookings").select("*").eq("client_id", clientId).order("created_at", { ascending: false });
+  if (error){ $("myBookingsBox").innerHTML = '<p class="msg err">' + esc(error.message) + '</p>'; return; }
+  if (!data || !data.length){ $("myBookingsBox").innerHTML = "<p>No bookings yet.</p>"; return; }
+
+  $("myBookingsBox").innerHTML = data.map(function(b){
+    return '<div class="item">' +
+      '<div class="item-top"><b>' + esc(b.service_name) + '</b><span class="badge">' + esc(b.status || "Requested") + '</span></div>' +
+      '<div><small>When: ' + esc(b.when_slot || "Now") + ' • ' + esc(b.address) + '</small></div>' +
+      '<div><small>Assigned Staff: <b>' + esc(b.caregiver_name || "Assigning soon…") + '</b></small></div>' +
+    '</div>';
+  }).join("");
+}
+
+$("refreshBookBtn").onclick = loadMyBookings;
+
+async function loadStaffList(){
+  var { data, error } = await sb.from("staff").select("*").eq("is_available", true).order("id", { ascending: false });
+  if (error){ $("staffListBox").innerHTML = '<p class="msg err">' + esc(error.message) + '</p>'; return; }
+  if (!data || !data.length){ $("staffListBox").innerHTML = "<p>No caregivers listed right now.</p>"; return; }
+
+  $("staffListBox").innerHTML = data.map(function(s){
+    var initials = (s.name || "S").trim().charAt(0).toUpperCase();
+    return '<div class="staff-card">' +
+      '<div class="avatar">' + (s.photo_url ? '<img src="' + esc(s.photo_url) + '" alt="">' : esc(initials)) + '</div>' +
+      '<div>' +
+        '<b>' + esc(s.name) + '</b> ' +
+        '<span class="badge">' + (s.is_online ? "Online" : "Available") + '</span><br>' +
+        '<small>' + esc(s.role || "Caregiver") + (s.qual ? " • " + esc(s.qual) : "") + '</small><br>' +
+        '<small>Area: ' + esc(s.zone || "Bathinda") + (s.bio ? " — " + esc(s.bio) : "") + '</small>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+$("fbForm").onsubmit = async function(e){
+  e.preventDefault();
+  var name = $("fName").value.trim();
+  if (!name) return;
+
+  var { error } = await sb.from("feedbacks").insert([{
+    client_id: clientId,
+    customer_name: name,
+    service_name: $("fSvc").value.trim() || null,
+    rating: Number($("fRating").value) || 5,
+    comment: $("fComment").value.trim() || null,
+    is_approved: true
+  }]);
+
+  if (error){
+    $("fbMsg").className = "msg err";
+    $("fbMsg").textContent = "Error: " + error.message;
+    return;
+  }
+  $("fbMsg").className = "msg";
+  $("fbMsg").textContent = "Thank you for your feedback!";
+  $("fbForm").reset();
+  loadFeedbacks();
+};
+
+async function loadFeedbacks(){
+  var { data } = await sb.from("feedbacks").select("*").eq("is_approved", true).order("created_at", { ascending: false }).limit(15);
+  if (!data || !data.length){ $("fbListBox").innerHTML = "<p>No reviews yet.</p>"; return; }
+
+  $("fbListBox").innerHTML = data.map(function(f){
+    return '<div class="item">' +
+      '<div class="item-top"><b>' + esc(f.customer_name) + '</b><span class="badge">' + "★".repeat(Number(f.rating) || 5) + '</span></div>' +
+      (f.service_name ? '<small>' + esc(f.service_name) + '</small>' : '') +
+      (f.comment ? '<p style="font-size:.9rem">' + esc(f.comment) + '</p>' : '') +
+    '</div>';
+  }).join("");
+}
+
+loadServices();
+</script>
+</body>
+</html>
