@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- users ----------
+    // walletBalance, referralCode, referredBy, referralRewardPaid can NOT be
+    // changed from the app. Only Cloud Functions (admin SDK) change them.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+                    && request.resource.data.walletBalance == 0
+                    && !('referredBy' in request.resource.data)
+                    && !('referralRewardPaid' in request.resource.data);
+      allow update: if isAdmin()
+                    || (isOwner(uid) && !changedKeys().hasAny([
+                         'walletBalance', 'referralCode', 'referredBy', 'referralRewardPaid'
+                       ]));
+      allow delete: if false;
+
+      match /wallet_transactions/{tid} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // ---------- family members ----------
+    match /family/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // ---------- services (public catalogue) ----------
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- bookings ----------
+    match /bookings/{id} {
+      allow read: if isAdmin()
+                  || isOwner(resource.data.userId)
+                  || isOwner(resource.data.get('caregiverId', ''));
+
+      allow create: if signedIn()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.status == 'Requested'
+                    && request.resource.data.get('caregiverId', null) == null;
+
+      allow update: if isAdmin()
+        // customer can only cancel a booking that is not started yet
+        || (isOwner(resource.data.userId)
+            && resource.data.status in ['Requested', 'Confirmed']
+            && request.resource.data.status == 'Cancelled'
+            && changedKeys().hasOnly(['status']))
+        // assigned caregiver can only move the status forward
+        || (isOwner(resource.data.get('caregiverId', ''))
+            && request.resource.data.status in ['On the way', 'Started', 'Completed']
+            && changedKeys().hasOnly(['status']));
+
+      allow delete: if false;
+    }
+
+    // ---------- caregivers ----------
+    // Keep ONLY public info here (name, photo, location, isOnline).
+    // Put ID proofs / phone / address in caregiver_private.
+    match /caregivers/{id} {
+      allow read: if signedIn();
+      allow create: if isOwner(id) && request.resource.data.verified == false;
+      allow update: if isAdmin()
+                    || (isOwner(id) && !changedKeys().hasAny(['verified']));
+      allow delete: if isAdmin();
+    }
+    match /caregiver_private/{id} {
+      allow read, write: if isOwner(id) || isAdmin();
+      match /alerts/{aid} {
+        allow read: if isOwner(id) || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // ---------- referrals (written only by Cloud Functions) ----------
+    match /referrals/{id} {
+      allow read: if isAdmin()
+                  || isOwner(resource.data.newUserId)
+                  || isOwner(resource.data.referrerId);
+      allow write: if false;
+    }
+
+    // ---------- referral settings, e.g. { reward: 50 } ----------
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- feedback / reviews ----------
+    match /feedback/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.rating is int
+                    && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- SOS alerts ----------
+    match /sos_alerts/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // ---------- city votes ----------
+    match /city_votes/{id} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // everything else is blocked by default
+  }
+}
