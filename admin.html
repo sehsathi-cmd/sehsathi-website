@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>SehSathi Admin</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#F5F7FA;color:#42566a;margin:0;padding:16px}
+main{max-width:720px;margin:0 auto;display:grid;gap:12px}h1,h2{color:#13314C;margin:0}
+input,select{padding:10px;border:1.5px solid #d7dde4;border-radius:10px;font:inherit;box-sizing:border-box;min-width:0}
+button{border:0;border-radius:999px;padding:10px 16px;background:#1AC98E;color:#06281c;font:inherit;font-weight:800;cursor:pointer}
+button.dk{background:#13314C;color:#fff}button.rd{background:#fbe3e0;color:#b3261e}
+.box{background:#fff;border-radius:14px;padding:12px;display:grid;gap:8px}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 120px}.tabs{display:flex;gap:8px}#m{font-weight:600}
+</style></head><body><main>
+<h1>SehSathi Admin</h1>
+<form class="box" id="login"><input id="em" type="email" placeholder="Admin email" required autocomplete="username"><input id="pw" type="password" placeholder="Password" required autocomplete="current-password"><button>Login</button></form>
+<p id="m"></p>
+<div id="app" hidden>
+ <div class="tabs"><button class="dk" data-t="sv">Services</button><button class="dk" data-t="st">Staff</button><button class="dk" data-t="bk">Bookings</button><button class="rd" id="out">Logout</button></div>
+ <section id="sv"></section><section id="st" hidden></section><section id="bk" hidden></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>')</script>
+<script>
+var SUPA_URL="https://jascahaosdibbyoxuuul.supabase.co",SUPA_KEY="sb_publishable_-AETB-PL6CWiP-VMSIiaNw_RKGaeAi8";
+var $=function(i){return document.getElementById(i)},sb,SVS=[];
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function att(s){return esc(s).replace(/"/g,"&quot;")}
+function say(t){$("m").textContent=t}
+if(!window.supabase){say("ERROR: Supabase library load nahi hui (internet / blocker check karo).")}else{sb=supabase.createClient(SUPA_URL,SUPA_KEY);say("Ready. Login karo.")}
+$("login").onsubmit=async function(e){e.preventDefault();
+ if(!sb){say("ERROR: Supabase library load nahi hui. Page refresh karo.");return}
+ say("Logging in...");
+ try{var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(r.error){say("Login failed: "+r.error.message);return}
+  await enter()}catch(x){say("Error: "+(x&&x.message?x.message:x))}};
+async function enter(){var u=(await sb.auth.getUser()).data.user;if(!u){say("Login ho gaya par user nahi mila.");return}if(u.is_anonymous){say("Anonymous session hai, email se login karo.");return}
+ var a=await sb.from("admins").select("user_id").eq("user_id",u.id).maybeSingle();
+ if(!a.data){say("Login OK, par ye account admin nahi hai (admins table me UID insert karo). UID: "+u.id+(a.error?" | "+a.error.message:""));await sb.auth.signOut();return}
+ $("login").hidden=true;$("app").hidden=false;say("");loadSv();loadSt();loadBk()}
+$("out").onclick=async function(){await sb.auth.signOut();location.reload()};
+document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){["sv","st","bk"].forEach(function(x){$(x).hidden=x!==b.dataset.t})}});
+
+// ---------- services ----------
+async function loadSv(){var r=await sb.from("services").select("*").order("sort");SVS=r.data||[];
+ $("sv").innerHTML='<h2>Services</h2>'+SVS.map(function(s){return '<div class="box row" data-id="'+att(s.id)+'"><input class="e" value="'+att(s.emoji)+'" style="flex:0 0 56px"><input class="n" value="'+att(s.name)+'"><input class="p" value="'+att(s.price)+'" placeholder="₹249/hr"><input class="o" type="number" value="'+s.sort+'" style="flex:0 0 70px"><label><input class="a" type="checkbox"'+(s.active?" checked":"")+' style="min-width:auto"> Show</label><button data-save="'+att(s.id)+'">Save</button></div>'}).join("")+
+ '<div class="box row"><b style="width:100%">Add new service</b><input id="ne" placeholder="Emoji" style="flex:0 0 70px"><input id="nn" placeholder="Service name"><input id="np" placeholder="Price e.g. ₹299/hr"><button id="nadd">Add</button></div>'}
+// ---------- staff ----------
+async function loadSt(){var r=await sb.from("staff").select("*,staff_private(phone)").order("created_at",{ascending:false});
+ $("st").innerHTML='<h2>Staff</h2>'+(r.data||[]).map(function(s){var p=Array.isArray(s.staff_private)?s.staff_private[0]:s.staff_private;
+  return '<div class="box"><b>'+esc(s.name)+'</b> '+(s.verified?'✔ Verified':'⏳ Not verified')+'<small>'+esc(s.service)+' · '+esc(s.zone||"")+' · '+esc(s.qual||"")+' · '+esc(p?p.phone:"no phone")+'</small><div class="row"><button data-ver="'+s.id+'|'+(!s.verified)+'">'+(s.verified?"Remove verification":"Verify")+'</button><button class="rd" data-del="'+s.id+'">Delete</button></div></div>'}).join("")+
+ '<div class="box"><b>Add staff manually</b><div class="row"><input id="an" placeholder="Name"><input id="ap" placeholder="Mobile" maxlength="10"></div><div class="row"><select id="as"><option value="any">All services</option>'+SVS.map(function(s){return '<option value="'+att(s.id)+'">'+esc(s.name)+'</option>'}).join("")+'</select><input id="aq" placeholder="Qualification"><input id="az" placeholder="Area"></div><input id="ab" placeholder="One line about"><label><input id="av" type="checkbox" checked style="min-width:auto"> Verified</label><button id="aadd">Add staff</button></div>'}
+// ---------- bookings ----------
+async function loadBk(){var r=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(50),S=["Requested","Confirmed","On the way","Started","Completed","Cancelled"];
+ $("bk").innerHTML='<h2>Bookings</h2>'+(r.data||[]).map(function(b){return '<div class="box"><b>'+esc(b.service_name)+'</b><small>'+esc(b.name)+' · '+esc(b.phone)+' · '+esc(b.address)+' · '+esc(b.when_text)+(b.staff_name?' · Staff: '+esc(b.staff_name):'')+'</small><select data-bs="'+b.id+'">'+S.map(function(x){return '<option'+(x===b.status?" selected":"")+'>'+x+'</option>'}).join("")+'</select></div>'}).join("")}
+
+document.addEventListener("click",async function(e){var t=e.target,x;
+ if(x=t.dataset.save){var row=t.closest("[data-id]"),r=await sb.from("services").update({emoji:row.querySelector(".e").value,name:row.querySelector(".n").value,price:row.querySelector(".p").value,sort:+row.querySelector(".o").value||100,active:row.querySelector(".a").checked}).eq("id",x);say(r.error?r.error.message:"Saved.");loadSv()}
+ if(t.id==="nadd"){var nm=$("nn").value.trim();if(!nm){say("Enter a service name.");return}
+  var id=nm.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("s"+Date.now()),r2=await sb.from("services").insert({id:id,name:nm,emoji:$("ne").value||"🩺",price:$("np").value,sort:100});say(r2.error?r2.error.message:"Service added.");loadSv()}
+ if(x=t.dataset.ver){var p=x.split("|"),r3=await sb.from("staff").update({verified:p[1]==="true"}).eq("id",p[0]);say(r3.error?r3.error.message:"Updated.");loadSt()}
+ if(x=t.dataset.del){if(!confirm("Delete this staff member?"))return;var r4=await sb.from("staff").delete().eq("id",x);say(r4.error?r4.error.message:"Deleted.");loadSt()}
+ if(t.id==="aadd"){var n=$("an").value.trim(),ph=$("ap").value.replace(/\D/g,"");if(!n||ph.length!==10){say("Enter name and 10-digit mobile.");return}
+  var a=await sb.from("staff").insert({name:n,service:$("as").value,qual:$("aq").value.trim(),zone:$("az").value.trim(),bio:$("ab").value.trim(),verified:$("av").checked}).select().single();
+  if(a.error){say(a.error.message);return}var q=await sb.from("staff_private").insert({staff_id:a.data.id,phone:ph});say(q.error?q.error.message:"Staff added.");loadSt()}});
+document.addEventListener("change",async function(e){if(e.target.dataset.bs){var r=await sb.from("bookings").update({status:e.target.value}).eq("id",e.target.dataset.bs);say(r.error?r.error.message:"Status updated.")}});
+enter();
+</script></main></body></html>
